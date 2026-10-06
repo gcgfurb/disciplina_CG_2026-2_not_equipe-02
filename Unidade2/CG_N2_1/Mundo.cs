@@ -59,7 +59,7 @@ namespace gcgcg
       Console.WriteLine("Tamanho interno da janela de desenho: " + FramebufferSize.X + "x" + FramebufferSize.Y);
 #endif
 
-      GL.ClearColor(0.06f, 0.06f, 0.08f, 1.0f);
+      GL.ClearColor(0.5f, 0.5f, 0.7f, 1.0f);
 
       #region Cores
       _shaderVermelha = new Shader("Shaders/shader.vert", "Shaders/shaderVermelha.frag");
