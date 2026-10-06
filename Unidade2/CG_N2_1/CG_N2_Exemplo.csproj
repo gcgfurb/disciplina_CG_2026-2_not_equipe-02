@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\CG_Biblioteca\CG_Biblioteca.csproj" />
+    <ProjectReference Include="..\..\CG_Biblioteca\CG_Biblioteca.csproj" />
   </ItemGroup>
 
   <ItemGroup>
