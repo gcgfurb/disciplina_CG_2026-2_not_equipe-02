@@ -24,6 +24,13 @@ namespace gcgcg
     private Objeto objetoSelecionado = null;
     private Transformacao4D matrizGrafo = new();
 
+    private readonly Ponto4D ptoCentroMaior = new(0.3, 0.3);
+    private readonly double raioMaior = 0.3;
+    private Circulo circuloMaior;
+    private Circulo circuloMenor;
+    private Ponto ptoCentroMenor;
+    private Retangulo bboxInterna;
+
 #if CG_Gizmo
     private readonly float[] _sruEixos =
     [
@@ -82,60 +89,32 @@ namespace gcgcg
       // stopwatch.Start();
 #endif
 
-      #region Objeto: polígono qualquer, só para testes e ajudar no desenvolvimento  
-      List<Ponto4D> pontosPoligonoBandeiraA =
-      [
-        new Ponto4D(0.25, 0.25),
-        new Ponto4D(0.75, 0.25),
-        new Ponto4D(0.75, 0.75),
-        new Ponto4D(0.50, 0.50),
-        new Ponto4D(0.25, 0.75),
-      ];
-      objetoSelecionado = new Poligono(mundo, ref rotuloAtual, pontosPoligonoBandeiraA);
+      #region Objeto: círculo menor e ponto do centro  
+      circuloMenor = new Circulo(mundo, ref rotuloAtual, 0.1, ptoCentroMaior)
+      {
+        PrimitivaTipo = PrimitiveType.LineLoop
+      };
+      ptoCentroMenor = new Ponto(mundo, ref rotuloAtual, ptoCentroMaior)
+      {
+        PrimitivaTamanho = 10
+      };
       #endregion
-      #region NÃO USAR: declara um objeto filho ao polígono
-      objetoSelecionado = new Ponto(objetoSelecionado, ref rotuloAtual, new Ponto4D(0.50, 0.75));
-      #endregion
-      #region Objeto: retângulo  
-      objetoSelecionado = new Retangulo(mundo, ref rotuloAtual, new Ponto4D(-0.25, 0.25), new Ponto4D(-0.75, 0.75))
+      #region Objeto: BBox interna do círculo maior  
+      double ladoBBoxInterna = Matematica.GerarPtosCirculoSimetrico(raioMaior);
+      bboxInterna = new Retangulo(mundo, ref rotuloAtual,
+        new Ponto4D(ptoCentroMaior.X - ladoBBoxInterna, ptoCentroMaior.Y - ladoBBoxInterna),
+        new Ponto4D(ptoCentroMaior.X + ladoBBoxInterna, ptoCentroMaior.Y + ladoBBoxInterna))
       {
         PrimitivaTipo = PrimitiveType.LineLoop
       };
       #endregion
-      #region Objeto: segmento de reta  
-      objetoSelecionado = new SegReta(mundo, ref rotuloAtual, new Ponto4D(-0.25, -0.25), new Ponto4D(-0.75, -0.75));
-      #endregion
-      #region Objeto: ponto  
-      objetoSelecionado = new Ponto(mundo, ref rotuloAtual, new Ponto4D(0.25, -0.25))
+      #region Objeto: círculo maior  
+      circuloMaior = new Circulo(mundo, ref rotuloAtual, raioMaior, ptoCentroMaior)
       {
-        PrimitivaTipo = PrimitiveType.Points,
-        PrimitivaTamanho = 10
+        PrimitivaTipo = PrimitiveType.LineLoop
       };
+      objetoSelecionado = circuloMaior;
       #endregion
-
-#if CG_Privado
-      #region Objeto: circulo - origem
-      objetoSelecionado = new Circulo(mundo, ref rotuloAtual, 0.2)
-      {
-        ShaderObjeto = new Shader("Shaders/shader.vert", "Shaders/shaderAmarela.frag")
-      };
-      #endregion
-      #region Objeto: circulo
-      objetoSelecionado = new Circulo(mundo, ref rotuloAtual, 0.1, new Ponto4D(0.0, -0.5))
-      {
-        ShaderObjeto = new Shader("Shaders/shader.vert", "Shaders/shaderAmarela.frag")
-      };
-      #endregion
-      #region Objeto: SrPalito  
-      objetoSelecionado = new SrPalito(mundo, ref rotuloAtual);
-      #endregion
-      #region Objeto: SplineBezier
-      objetoSelecionado = new SplineBezier(mundo, ref rotuloAtual);
-      #endregion
-      #region Objeto: SplineInter
-      objetoSelecionado = new SplineInter(mundo, ref rotuloAtual);
-      #endregion
-#endif
 
     }
 
@@ -174,6 +153,15 @@ namespace gcgcg
       if (estadoTeclado.IsKeyPressed(Keys.Escape))
         Close();
 
+      if (estadoTeclado.IsKeyPressed(Keys.C))
+        MoverCirculoMenor(new Ponto4D(0, 0.01));
+      if (estadoTeclado.IsKeyPressed(Keys.B))
+        MoverCirculoMenor(new Ponto4D(0, -0.01));
+      if (estadoTeclado.IsKeyPressed(Keys.E))
+        MoverCirculoMenor(new Ponto4D(-0.01, 0));
+      if (estadoTeclado.IsKeyPressed(Keys.D))
+        MoverCirculoMenor(new Ponto4D(0.01, 0));
+
       #region Funções de apoio para o desenvolvimento. Não é do enunciado  
       if (estadoTeclado.IsKeyPressed(Keys.Space))
         objetoSelecionado = Grafocena.GrafoCenaProximo(mundo, objetoSelecionado, grafoLista);
@@ -186,11 +174,6 @@ namespace gcgcg
           Console.WriteLine(objetoSelecionado);
         else
           Console.WriteLine("objetoSelecionado: MUNDO \n__________________________________\n");
-      }
-
-      if (estadoTeclado.IsKeyPressed(Keys.C) && objetoSelecionado != null)
-      {
-        objetoSelecionado.ShaderObjeto = _shaderCiano;
       }
 
       if (estadoTeclado.IsKeyPressed(Keys.Right) && objetoSelecionado != null)
@@ -223,6 +206,22 @@ namespace gcgcg
       }
 
       #endregion
+    }
+
+    private void MoverCirculoMenor(Ponto4D ptoInc)
+    {
+      Ponto4D ptoNovo = ptoCentroMenor.PontosId(0) + ptoInc;
+
+      // 1o teste pela BBox interna do círculo maior, depois pela distância euclidiana (sem raiz)
+      if (bboxInterna.Bbox().Dentro(ptoNovo))
+        bboxInterna.PrimitivaTipo = PrimitiveType.LineLoop;
+      else if (Matematica.DistanciaQuadrado(ptoNovo, ptoCentroMaior) <= raioMaior * raioMaior)
+        bboxInterna.PrimitivaTipo = PrimitiveType.Points;
+      else
+        return;
+
+      ptoCentroMenor.PontosAlterar(ptoNovo, 0);
+      circuloMenor.Atualizar(ptoNovo);
     }
 
     protected override void OnResize(ResizeEventArgs e)
