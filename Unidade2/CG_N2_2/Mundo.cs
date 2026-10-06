@@ -96,7 +96,7 @@ namespace gcgcg
       // stopwatch.Start();
 #endif
 
-      #region Objeto: retângulo
+      #region Objeto: retângulo  
       objetoSelecionado = new Retangulo(mundo, ref rotuloAtual)
       {
         PrimitivaTipo = primitivas[primitivaAtual],
@@ -147,7 +147,7 @@ namespace gcgcg
         objetoSelecionado.PrimitivaTipo = primitivas[primitivaAtual];
       }
 
-      #region Funções de apoio para o desenvolvimento. Não é do enunciado
+      #region Funções de apoio para o desenvolvimento. Não é do enunciado  
 
       if (estadoTeclado.IsKeyPressed(Keys.F))
         Grafocena.GrafoCenaImprimir(mundo, grafoLista);
