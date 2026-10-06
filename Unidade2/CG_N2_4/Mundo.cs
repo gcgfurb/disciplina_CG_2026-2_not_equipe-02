@@ -24,6 +24,8 @@ namespace gcgcg
     private Objeto objetoSelecionado = null;
     private Transformacao4D matrizGrafo = new();
 
+    private Spline spline;
+
 #if CG_Gizmo
     private readonly float[] _sruEixos =
     [
@@ -59,7 +61,7 @@ namespace gcgcg
       Console.WriteLine("Tamanho interno da janela de desenho: " + FramebufferSize.X + "x" + FramebufferSize.Y);
 #endif
 
-      GL.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+      GL.ClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 
       #region Cores
       _shaderVermelha = new Shader("Shaders/shader.vert", "Shaders/shaderVermelha.frag");
@@ -82,60 +84,10 @@ namespace gcgcg
       // stopwatch.Start();
 #endif
 
-      #region Objeto: polígono qualquer, só para testes e ajudar no desenvolvimento  
-      List<Ponto4D> pontosPoligonoBandeiraA =
-      [
-        new Ponto4D(0.25, 0.25),
-        new Ponto4D(0.75, 0.25),
-        new Ponto4D(0.75, 0.75),
-        new Ponto4D(0.50, 0.50),
-        new Ponto4D(0.25, 0.75),
-      ];
-      objetoSelecionado = new Poligono(mundo, ref rotuloAtual, pontosPoligonoBandeiraA);
+      #region Objeto: Spline  
+      spline = new Spline(mundo, ref rotuloAtual);
+      objetoSelecionado = spline;
       #endregion
-      #region NÃO USAR: declara um objeto filho ao polígono
-      objetoSelecionado = new Ponto(objetoSelecionado, ref rotuloAtual, new Ponto4D(0.50, 0.75));
-      #endregion
-      #region Objeto: retângulo  
-      objetoSelecionado = new Retangulo(mundo, ref rotuloAtual, new Ponto4D(-0.25, 0.25), new Ponto4D(-0.75, 0.75))
-      {
-        PrimitivaTipo = PrimitiveType.LineLoop
-      };
-      #endregion
-      #region Objeto: segmento de reta  
-      objetoSelecionado = new SegReta(mundo, ref rotuloAtual, new Ponto4D(-0.25, -0.25), new Ponto4D(-0.75, -0.75));
-      #endregion
-      #region Objeto: ponto  
-      objetoSelecionado = new Ponto(mundo, ref rotuloAtual, new Ponto4D(0.25, -0.25))
-      {
-        PrimitivaTipo = PrimitiveType.Points,
-        PrimitivaTamanho = 10
-      };
-      #endregion
-
-#if CG_Privado
-      #region Objeto: circulo - origem
-      objetoSelecionado = new Circulo(mundo, ref rotuloAtual, 0.2)
-      {
-        ShaderObjeto = new Shader("Shaders/shader.vert", "Shaders/shaderAmarela.frag")
-      };
-      #endregion
-      #region Objeto: circulo
-      objetoSelecionado = new Circulo(mundo, ref rotuloAtual, 0.1, new Ponto4D(0.0, -0.5))
-      {
-        ShaderObjeto = new Shader("Shaders/shader.vert", "Shaders/shaderAmarela.frag")
-      };
-      #endregion
-      #region Objeto: SrPalito  
-      objetoSelecionado = new SrPalito(mundo, ref rotuloAtual);
-      #endregion
-      #region Objeto: SplineBezier
-      objetoSelecionado = new SplineBezier(mundo, ref rotuloAtual);
-      #endregion
-      #region Objeto: SplineInter
-      objetoSelecionado = new SplineInter(mundo, ref rotuloAtual);
-      #endregion
-#endif
 
     }
 
@@ -174,10 +126,23 @@ namespace gcgcg
       if (estadoTeclado.IsKeyPressed(Keys.Escape))
         Close();
 
-      #region Funções de apoio para o desenvolvimento. Não é do enunciado  
       if (estadoTeclado.IsKeyPressed(Keys.Space))
-        objetoSelecionado = Grafocena.GrafoCenaProximo(mundo, objetoSelecionado, grafoLista);
+        spline.AtualizarSpline(new Ponto4D(), true);
+      if (estadoTeclado.IsKeyPressed(Keys.C))
+        spline.AtualizarSpline(new Ponto4D(0, 0.05), false);
+      if (estadoTeclado.IsKeyPressed(Keys.B))
+        spline.AtualizarSpline(new Ponto4D(0, -0.05), false);
+      if (estadoTeclado.IsKeyPressed(Keys.E))
+        spline.AtualizarSpline(new Ponto4D(-0.05, 0), false);
+      if (estadoTeclado.IsKeyPressed(Keys.D))
+        spline.AtualizarSpline(new Ponto4D(0.05, 0), false);
+      // "+" fica na mesma tecla do "=" (Keys.Equal); o "-" é aceito junto com a "," como no executável de referência
+      if (estadoTeclado.IsKeyPressed(Keys.Equal) || estadoTeclado.IsKeyPressed(Keys.KeyPadAdd))
+        spline.SplineQtdPto(1);
+      if (estadoTeclado.IsKeyPressed(Keys.Comma) || estadoTeclado.IsKeyPressed(Keys.Minus) || estadoTeclado.IsKeyPressed(Keys.KeyPadSubtract))
+        spline.SplineQtdPto(-1);
 
+      #region Funções de apoio para o desenvolvimento. Não é do enunciado  
       if (estadoTeclado.IsKeyPressed(Keys.F))
         Grafocena.GrafoCenaImprimir(mundo, grafoLista);
       if (estadoTeclado.IsKeyPressed(Keys.T))
@@ -186,11 +151,6 @@ namespace gcgcg
           Console.WriteLine(objetoSelecionado);
         else
           Console.WriteLine("objetoSelecionado: MUNDO \n__________________________________\n");
-      }
-
-      if (estadoTeclado.IsKeyPressed(Keys.C) && objetoSelecionado != null)
-      {
-        objetoSelecionado.ShaderObjeto = _shaderCiano;
       }
 
       if (estadoTeclado.IsKeyPressed(Keys.Right) && objetoSelecionado != null)
