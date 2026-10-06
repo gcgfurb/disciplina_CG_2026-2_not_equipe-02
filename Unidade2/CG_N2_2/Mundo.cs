@@ -55,6 +55,7 @@ namespace gcgcg
     private Shader _shaderVerde;
     private Shader _shaderAzul;
     private Shader _shaderCiano;
+    private Shader _shaderMagenta;
 
     public Mundo(GameWindowSettings gameWindowSettings, NativeWindowSettings nativeWindowSettings)
       : base(gameWindowSettings, nativeWindowSettings)
@@ -71,13 +72,14 @@ namespace gcgcg
       Console.WriteLine("Tamanho interno da janela de desenho: " + FramebufferSize.X + "x" + FramebufferSize.Y);
 #endif
 
-      GL.ClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+      GL.ClearColor(0.5f, 0.5f, 0.5f, 1.0f);
 
       #region Cores
       _shaderVermelha = new Shader("Shaders/shader.vert", "Shaders/shaderVermelha.frag");
       _shaderVerde = new Shader("Shaders/shader.vert", "Shaders/shaderVerde.frag");
       _shaderAzul = new Shader("Shaders/shader.vert", "Shaders/shaderAzul.frag");
       _shaderCiano = new Shader("Shaders/shader.vert", "Shaders/shaderCiano.frag");
+      _shaderMagenta = new Shader("Shaders/shader.vert", "Shaders/shaderMagenta.frag");
       #endregion
 
 #if CG_Gizmo
@@ -97,7 +99,8 @@ namespace gcgcg
       #region Objeto: retângulo
       objetoSelecionado = new Retangulo(mundo, ref rotuloAtual)
       {
-        PrimitivaTipo = primitivas[primitivaAtual]
+        PrimitivaTipo = primitivas[primitivaAtual],
+        ShaderObjeto = _shaderMagenta
       };
       #endregion
 
@@ -220,6 +223,7 @@ namespace gcgcg
       GL.DeleteProgram(_shaderVerde.Handle);
       GL.DeleteProgram(_shaderAzul.Handle);
       GL.DeleteProgram(_shaderCiano.Handle);
+      GL.DeleteProgram(_shaderMagenta.Handle);
 
       base.OnUnload();
     }
