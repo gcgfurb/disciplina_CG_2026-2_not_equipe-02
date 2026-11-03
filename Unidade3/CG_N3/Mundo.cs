@@ -195,7 +195,8 @@ namespace gcgcg
       // Quando pressionar a tecla Enter finaliza o desenho do novo polígono.  
       if (estadoTeclado.IsKeyPressed(Keys.Enter) && objetoNovo != null)
       {
-        Console.WriteLine("## 2. Estrutura de dados: polígono - Enter");
+        objetoSelecionado = objetoNovo;
+        objetoNovo = null;
       }
 
       // ## 3. Estrutura de dados: polígono
@@ -278,7 +279,14 @@ namespace gcgcg
 #if CG_DEBUG
         Console.WriteLine("MouseState.IsButtonDown(MouseButton.Right)");
 #endif
-
+        Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
+        if (objetoNovo == null)
+        {
+          List<Ponto4D> pontosPoligono = [new Ponto4D(sruPonto.X, sruPonto.Y), sruPonto];
+          objetoNovo = new Poligono(mundo, ref rotuloAtual, pontosPoligono);
+        }
+        else
+          objetoNovo.PontosAdicionar(sruPonto);
       }
       if (MouseState.IsButtonReleased(MouseButton.Right))
       {
