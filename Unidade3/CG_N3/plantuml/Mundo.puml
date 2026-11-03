@@ -1,7 +1,16 @@
 @startuml Mundo
 class Mundo {
     - rotuloAtual : char = '?'
+    - <<readonly>> _sruEixos : float[]
+    - _vertexBufferObject_sruEixos : int
+    - _vertexArrayObject_sruEixos : int
+    - frames : int = 0
     + Mundo(gameWindowSettings:GameWindowSettings, nativeWindowSettings:NativeWindowSettings)
+    # <<override>> OnLoad() : void
+    # <<override>> OnRenderFrame(e:FrameEventArgs) : void
+    # <<override>> OnUpdateFrame(e:FrameEventArgs) : void
+    # <<override>> OnResize(e:ResizeEventArgs) : void
+    # <<override>> OnUnload() : void
     - Gizmo_Sru3D() : void
 }
 class "Dictionary`2"<T1,T2> {
@@ -12,6 +21,7 @@ Mundo o-> "grafoLista<char,Objeto>" "Dictionary`2"
 Mundo o-> "objetoSelecionado" Objeto
 Mundo o-> "objetoNovo" Objeto
 Mundo o-> "matrizGrafo" Transformacao4D
+Mundo o-> "stopwatch" Stopwatch
 Mundo --> "_shaderBranca" Shader
 Mundo --> "_shaderVermelha" Shader
 Mundo --> "_shaderVerde" Shader
