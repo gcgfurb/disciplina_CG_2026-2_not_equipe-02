@@ -218,9 +218,13 @@ namespace gcgcg
 
       // ## 5. Estrutura de dados: vértices remover
       // Utilize a tecla E para remover o vértice do polígono selecionado mais próximo do ponto do mouse.  
-      if (estadoTeclado.IsKeyPressed(Keys.E) && objetoSelecionado != null)
+      if (estadoTeclado.IsKeyPressed(Keys.E) && objetoSelecionado != null && objetoSelecionado.PontosListaTamanho > 0)
       {
-        Console.WriteLine("## 5. Estrutura de dados: vértices remover - Tecla E");
+        Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
+        sruPonto = objetoSelecionado.MatrizGlobalInversa(sruPonto);
+        // Objeto deve ter no mínimo dois vértices: abaixo disso ele é removido (retorno -1).
+        if (objetoSelecionado.PontoMaisPerto(sruPonto) == -1)
+          objetoSelecionado = null;
       }
 
       // ## 7. Interação: desenho
