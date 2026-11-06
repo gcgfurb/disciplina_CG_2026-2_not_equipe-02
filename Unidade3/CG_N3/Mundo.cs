@@ -231,7 +231,10 @@ namespace gcgcg
       // Utilize a tecla P para poder mudar o polígono selecionado para aberto ou fechado.  
       if (estadoTeclado.IsKeyPressed(Keys.P) && objetoSelecionado != null)
       {
-        Console.WriteLine("## 7. Interação: desenho - Tecla P");
+        if (objetoSelecionado.PrimitivaTipo == PrimitiveType.LineLoop)
+          objetoSelecionado.PrimitivaTipo = PrimitiveType.LineStrip;  // aberto
+        else
+          objetoSelecionado.PrimitivaTipo = PrimitiveType.LineLoop;   // fechado
       }
 
       // ## 8. Interação: cores
