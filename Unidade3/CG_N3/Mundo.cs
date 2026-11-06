@@ -301,14 +301,11 @@ namespace gcgcg
       }
       // ## 6. Visualização: rastro
       // Exiba o “rasto” ao desenhar os segmentos do polígono.  
-      if (MouseState.IsButtonDown(MouseButton.Right) && objetoNovo != null)
+      if (MouseState.IsButtonDown(MouseButton.Right) && objetoNovo != null && objetoNovo.PontosListaTamanho > 0)
       {
         Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
-        if (objetoSelecionado != null)
-        {
-          sruPonto = objetoSelecionado.MatrizGlobalInversa(sruPonto);
-          objetoSelecionado.PontosAlterar(sruPonto, 0);
-        }
+        sruPonto = objetoNovo.MatrizGlobalInversa(sruPonto);
+        objetoNovo.PontosAlterar(sruPonto, objetoNovo.PontosListaTamanho - 1);
       }
 
       // ## 9. Interação: BBox
