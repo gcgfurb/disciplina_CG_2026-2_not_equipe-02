@@ -209,9 +209,11 @@ namespace gcgcg
 
       // ## 4. Estrutura de dados: vértices mover
       // Utilize a posição do mouse junto com a tecla V para mover vértice mais próximo do polígono selecionado.  
-      if (estadoTeclado.IsKeyDown(Keys.V) && objetoSelecionado != null)
+      if (estadoTeclado.IsKeyDown(Keys.V) && objetoSelecionado != null && objetoSelecionado.PontosListaTamanho > 0)
       {
-        Console.WriteLine("## 4. Estrutura de dados: vértices mover - Tecla V");
+        Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
+        sruPonto = objetoSelecionado.MatrizGlobalInversa(sruPonto);
+        objetoSelecionado.PontoMaisPerto(sruPonto, false);
       }
 
       // ## 5. Estrutura de dados: vértices remover
