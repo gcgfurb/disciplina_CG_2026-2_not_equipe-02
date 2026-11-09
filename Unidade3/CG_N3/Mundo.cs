@@ -248,14 +248,15 @@ namespace gcgcg
 
       // ## 10. Transformações Geométricas: translação
       // Utilizando as teclas das setas direcionais (cima/baixo,direita,esquerda) movimente o polígono selecionado.  
+      // Usa a matriz de transformação do objeto, os vértices do polígono não são alterados.
       if (estadoTeclado.IsKeyPressed(Keys.Left) && objetoSelecionado != null)
-        Console.WriteLine("## 10. Transformações Geométricas: translação - esquerda");
+        objetoSelecionado.MatrizTranslacaoXYZ(-0.05, 0, 0);
       if (estadoTeclado.IsKeyPressed(Keys.Right) && objetoSelecionado != null)
-        Console.WriteLine("## 10. Transformações Geométricas: translação - direita");
+        objetoSelecionado.MatrizTranslacaoXYZ(0.05, 0, 0);
       if (estadoTeclado.IsKeyPressed(Keys.Up) && objetoSelecionado != null)
-        Console.WriteLine("## 10. Transformações Geométricas: translação - cima");
+        objetoSelecionado.MatrizTranslacaoXYZ(0, 0.05, 0);
       if (estadoTeclado.IsKeyPressed(Keys.Down) && objetoSelecionado != null)
-        Console.WriteLine("## 10. Transformações Geométricas: translação - baixo");
+        objetoSelecionado.MatrizTranslacaoXYZ(0, -0.05, 0);
       // ## 11. Transformações Geométricas: escala
       // Utilizando as teclas PageUp/PageDown redimensione o polígono selecionado em relação ao SRU.  [TODO: testar]
       if (estadoTeclado.IsKeyPressed(Keys.PageUp) && objetoSelecionado != null)
