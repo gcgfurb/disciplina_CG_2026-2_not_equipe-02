@@ -24,6 +24,7 @@ namespace gcgcg
     private Objeto objetoSelecionado = null;
     private Objeto objetoNovo = null;
     private Transformacao4D matrizGrafo = new();
+    private const double fatorEscala = 1.1;   // Home/PageUp aumenta, End/PageDown diminui (1 / fatorEscala)
 
 #if CG_Gizmo
     private readonly float[] _sruEixos =
@@ -258,16 +259,16 @@ namespace gcgcg
       if (estadoTeclado.IsKeyPressed(Keys.Down) && objetoSelecionado != null)
         objetoSelecionado.MatrizTranslacaoXYZ(0, -0.05, 0);
       // ## 11. Transformações Geométricas: escala
-      // Utilizando as teclas PageUp/PageDown redimensione o polígono selecionado em relação ao SRU.  [TODO: testar]
+      // Utilizando as teclas PageUp/PageDown redimensione o polígono selecionado em relação ao SRU.
       if (estadoTeclado.IsKeyPressed(Keys.PageUp) && objetoSelecionado != null)
-        Console.WriteLine("## 11. Transformações Geométricas: escala - PageUp");
+        objetoSelecionado.MatrizEscalaXYZ(fatorEscala, fatorEscala, 1);
       if (estadoTeclado.IsKeyPressed(Keys.PageDown) && objetoSelecionado != null)
-        Console.WriteLine("## 11. Transformações Geométricas: escala - PageDown");
-      // Utilizando as teclas Home/End redimensione o polígono selecionado em relação ao centro da sua BBox.  [TODO: testar]
+        objetoSelecionado.MatrizEscalaXYZ(1 / fatorEscala, 1 / fatorEscala, 1);
+      // Utilizando as teclas Home/End redimensione o polígono selecionado em relação ao centro da sua BBox.
       if (estadoTeclado.IsKeyPressed(Keys.Home) && objetoSelecionado != null)
-        Console.WriteLine("## 11. Transformações Geométricas: escala - Home");
+        objetoSelecionado.MatrizEscalaXYZBBox(fatorEscala, fatorEscala, 1);
       if (estadoTeclado.IsKeyPressed(Keys.End) && objetoSelecionado != null)
-        Console.WriteLine("## 11. Transformações Geométricas: escala - End");
+        objetoSelecionado.MatrizEscalaXYZBBox(1 / fatorEscala, 1 / fatorEscala, 1);
       // ## 12. Transformações Geométricas: rotação
       // Utilizando as teclas numéricas 1 e 2 gire o polígono selecionado em relação ao SRU.
       if (estadoTeclado.IsKeyPressed(Keys.D1) && objetoSelecionado != null)

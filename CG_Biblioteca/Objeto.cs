@@ -339,7 +339,10 @@ namespace CG_Biblioteca
     public void MatrizEscalaXYZBBox(double Sx, double Sy, double Sz)
     {
       matrizTmpGlobal.AtribuirIdentidade();
-      Ponto4D pontoPivo = bBox.ObterCentro;
+      // O centro da BBox está no SRU, mas a escala é multiplicada à direita da matriz (espaço do objeto),
+      // então o pivô precisa ser levado para o espaço do objeto. Sem isso o polígono "anda" se já foi transladado.
+      bBox.Atualizar(ObjetoMatrizGlobal(), pontosLista);
+      Ponto4D pontoPivo = MatrizGlobalInversa(bBox.ObterCentro);
 
       matrizTmpTranslacao.AtribuirTranslacao(-pontoPivo.X, -pontoPivo.Y, -pontoPivo.Z); // Inverter sinal
       matrizTmpGlobal = matrizTmpTranslacao.MultiplicarMatriz(matrizTmpGlobal);
