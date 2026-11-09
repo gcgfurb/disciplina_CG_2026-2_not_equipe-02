@@ -81,22 +81,18 @@ namespace CG_Biblioteca
       return valor1 + (valor2 - valor1) * ti;
     }
 
-    //TODO: não implementado os casos especiais
     //TODO: não permite selecionar poligono com 2 pontos
     public static bool ScanLine(Ponto4D ptoClique, Ponto4D ptoIni, Ponto4D ptoFim)
     {
-      double ti = ScanLineInterseccao(ptoClique.Y, ptoIni.Y, ptoFim.Y);
-      if (double.IsNaN(ti))
-      {
+      // Casos especiais: segmento horizontal ou com os dois vértices do mesmo lado não intersecciona a ScanLine.
+      // Vértice na mesma altura da ScanLine só conta para o segmento cujo outro vértice está acima dela,
+      // assim um vértice "de passagem" conta uma vez e um vértice de pico/vale conta zero ou duas vezes.
+      if ((ptoIni.Y > ptoClique.Y) == (ptoFim.Y > ptoClique.Y))
         return false;
-      }
-      if (ti >= 0 && ti <= 1)    // lado do polígono (segmento) Intersecciona a ScanLine
-      {
-        double xi = InterpolarRetaValor(ptoIni.X, ptoFim.X, ti);
-        if (xi > ptoClique.X)
-          return true;
-      }
-      return false;
+
+      double ti = ScanLineInterseccao(ptoClique.Y, ptoIni.Y, ptoFim.Y);
+      double xi = InterpolarRetaValor(ptoIni.X, ptoFim.X, ti);
+      return xi > ptoClique.X;
     }
 
   }

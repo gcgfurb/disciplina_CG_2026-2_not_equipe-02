@@ -319,19 +319,13 @@ namespace gcgcg
 #if CG_DEBUG
         Console.WriteLine("MouseState.IsButtonPressed(MouseButton.Left)");
 #endif
-
-        Console.WriteLine("__ Valores do Espaço de Tela");
-        Console.WriteLine("Vector2i windowSize: " + FramebufferSize);
-
-        Console.WriteLine("Vector2 mousePosition: " + MousePosition);
-
+        // O ScanLine compara o ponto com os vértices já transformados pela matriz global, então o ponto fica no SRU.
         Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
-        Console.WriteLine("Vector2 mousePosition (NDC): " + MousePosition);
-        if (objetoSelecionado != null)
-        {
-          sruPonto = objetoSelecionado.MatrizGlobalInversa(sruPonto);
-          Console.WriteLine("Vector2 mousePosition (Objeto): " + MousePosition);
-        }
+        objetoSelecionado = null;
+        mundo.ScanLine(sruPonto, ref objetoSelecionado);  // testa a BBox e depois o ScanLine em todo o grafo de cena
+#if CG_DEBUG
+        Console.WriteLine("objetoSelecionado: " + (objetoSelecionado != null ? objetoSelecionado.Rotulo.ToString() : "null"));
+#endif
       }
 
       #endregion
