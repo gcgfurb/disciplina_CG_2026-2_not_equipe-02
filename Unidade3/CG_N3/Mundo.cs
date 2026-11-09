@@ -303,7 +303,7 @@ namespace gcgcg
         }
 
         else
-          objetoNovo.PontosAdicionar(sruPonto);
+          objetoNovo.PontosAdicionar(objetoNovo.MatrizGlobalInversa(sruPonto));
       }
       if (MouseState.IsButtonReleased(MouseButton.Right))
       {
