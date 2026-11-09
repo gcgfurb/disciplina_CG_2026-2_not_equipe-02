@@ -272,14 +272,14 @@ namespace gcgcg
       // ## 12. Transformações Geométricas: rotação
       // Utilizando as teclas numéricas 1 e 2 gire o polígono selecionado em relação ao SRU.
       if (estadoTeclado.IsKeyPressed(Keys.D1) && objetoSelecionado != null)
-        Console.WriteLine("## 12. Transformações Geométricas: rotação - Tecla 1");
+        objetoSelecionado.MatrizRotacao(-5);
       if (estadoTeclado.IsKeyPressed(Keys.D2) && objetoSelecionado != null)
-        Console.WriteLine("## 12. Transformações Geométricas: rotação - Tecla 2");
+        objetoSelecionado.MatrizRotacao(5);
       // Utilizando as teclas numéricas 3 e 4 gire o polígono selecionado em relação ao centro da sua BBox.
       if (estadoTeclado.IsKeyPressed(Keys.D3) && objetoSelecionado != null)
-        Console.WriteLine("## 12. Transformações Geométricas: rotação - Tecla 3");
+        RotacionarNoCentroBBox(-5);
       if (estadoTeclado.IsKeyPressed(Keys.D4) && objetoSelecionado != null)
-        Console.WriteLine("## 12. Transformações Geométricas: rotação - Tecla 4");
+        RotacionarNoCentroBBox(5);
       #endregion
 
       #region  Mouse
@@ -297,6 +297,7 @@ namespace gcgcg
           List<Ponto4D> pontosPoligono = [new Ponto4D(sruPonto.X, sruPonto.Y), sruPonto];
           objetoNovo = new Poligono(mundo, ref rotuloAtual, pontosPoligono);
         }
+
         else
           objetoNovo.PontosAdicionar(sruPonto);
       }
@@ -331,6 +332,16 @@ namespace gcgcg
       }
 
       #endregion
+    }
+
+    private void RotacionarNoCentroBBox(double angulo)
+    {
+      objetoSelecionado.ObjetoAtualizar();
+      Ponto4D centro = objetoSelecionado.MatrizGlobalInversa(objetoSelecionado.Bbox().ObterCentro);
+
+      objetoSelecionado.MatrizTranslacaoXYZ(-centro.X, -centro.Y, -centro.Z);
+      objetoSelecionado.MatrizRotacao(angulo);
+      objetoSelecionado.MatrizTranslacaoXYZ(centro.X, centro.Y, centro.Z);
     }
 
     protected override void OnResize(ResizeEventArgs e)
