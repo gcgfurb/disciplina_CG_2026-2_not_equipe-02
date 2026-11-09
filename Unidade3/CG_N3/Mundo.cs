@@ -294,8 +294,12 @@ namespace gcgcg
         Ponto4D sruPonto = Utilitario.NDC_TelaSRU(FramebufferSize.X, FramebufferSize.Y, new Ponto4D(MousePosition.X, MousePosition.Y));
         if (objetoNovo == null)
         {
-          List<Ponto4D> pontosPoligono = [new Ponto4D(sruPonto.X, sruPonto.Y), sruPonto];
-          objetoNovo = new Poligono(mundo, ref rotuloAtual, pontosPoligono);
+          // ## 13. Grafo de cena: seleção
+          // Um polígono selecionado torna-se o pai do novo polígono.
+          Objeto pai = objetoSelecionado ?? mundo;
+          Ponto4D pontoLocal = pai.MatrizGlobalInversa(sruPonto);
+          List<Ponto4D> pontosPoligono = [new Ponto4D(pontoLocal.X, pontoLocal.Y), pontoLocal];
+          objetoNovo = new Poligono(pai, ref rotuloAtual, pontosPoligono);
         }
 
         else
